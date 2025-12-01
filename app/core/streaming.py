@@ -284,37 +284,59 @@ def handle_user_query_stream(query: str, quick_mode: bool = False):
                 yield "Please provide more details or visit the Easyfairs website."
         
         elif intent == "greeting":
-            # Handle greetings with a friendly, natural response
+            # Handle greetings with a friendly, natural response using LLM
             greeting_type = metadata.get("greeting_type", "hello")
             print(f"👋 ROUTING: Greeting (type={greeting_type})")
-            import random
+            
+            # Get conversation context
+            recent_context = ""
+            if len(conversation_manager.messages) >= 2:
+                last_msgs = conversation_manager.messages[-4:]
+                context_lines = [f"{msg.role}: {msg.content[:100]}..." if len(msg.content) > 100 else f"{msg.role}: {msg.content}" 
+                                for msg in last_msgs]
+                recent_context = "\n".join(context_lines)
             
             if greeting_type == "thanks":
-                gratitude_responses = [
-                    "You're very welcome! Happy to help. Is there anything else you'd like to know about Easyfairs events or exhibiting opportunities?",
-                    "My pleasure! Glad I could assist. Feel free to ask if you'd like to explore more events or learn about exhibiting with us.",
-                    "You're welcome! I'm here anytime you need. Would you like to discover upcoming events in your industry or learn about the benefits of exhibiting?",
-                    "Happy to help! If you'd like, I can show you upcoming events, explain exhibiting options, or tell you more about how Easyfairs supports your industry."
-                ]
-                yield random.choice(gratitude_responses)
-            
+                greeting_prompt = f"""
+The user just expressed gratitude/appreciation.
+
+Recent conversation:
+{recent_context}
+
+Respond warmly and naturally (1-2 sentences):
+- Acknowledge their thanks warmly
+- Offer a relevant follow-up based on what you just discussed
+- Keep it conversational, not robotic
+
+Example tones: "You're welcome!", "Happy to help!", "My pleasure!"
+"""
             elif greeting_type == "goodbye":
-                farewell_responses = [
-                    "Goodbye! Feel free to come back anytime you need information about Easyfairs events. Have a great day!",
-                    "Thanks for chatting! Visit www.easyfairs.com for more information, or come back here anytime. Take care!",
-                    "See you later! Remember, I'm here whenever you need help exploring Easyfairs events or exhibiting opportunities. All the best!",
-                    "Take care! Don't hesitate to return if you have more questions about events or exhibiting. Have a wonderful day!"
-                ]
-                yield random.choice(farewell_responses)
-            
+                greeting_prompt = """
+The user is saying goodbye.
+
+Respond warmly and briefly (1 sentence):
+- Wish them well
+- Mention they can return anytime
+- Keep it natural and friendly
+"""
             else:  # hello
-                hello_responses = [
-                    "Hi there! Great to connect with you. I can help you discover Easyfairs events, learn about exhibiting, or understand how we support your industry. What interests you?",
-                    "Hello! Thanks for reaching out. I'm here to help you explore upcoming trade shows, find events in your sector, or learn about exhibiting opportunities. What would you like to know?",
-                    "Hey! Good to hear from you. Whether you want to find events, learn about exhibiting, or understand Easyfairs' value for your business, I'm here to help. What's on your mind?",
-                    "Hi! Welcome to EasyGPT. I can show you upcoming events, explain exhibiting benefits, or help you discover how Easyfairs connects businesses in your industry. How can I assist?"
-                ]
-                yield random.choice(hello_responses)
+                greeting_prompt = """
+The user is greeting you.
+
+Respond warmly and naturally (2-3 sentences):
+- Greet them back warmly
+- Briefly mention you can help with: finding events, exhibiting info, or industry-specific value
+- Ask what interests them
+- Keep it conversational, not a list of options
+"""
+            
+            # Use general prompt for greeting responses
+            full_response = ""
+            for chunk in stream_llm_response(SYSTEM_PROMPT_GENERAL, greeting_prompt):
+                full_response += chunk
+                yield chunk
+            
+            conversation_manager.add_message("assistant", full_response, "greeting")
         
         elif intent == "events_follow_up_all":
             events = metadata.get("events", [])

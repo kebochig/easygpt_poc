@@ -181,7 +181,8 @@ Return a JSON object ONLY, with keys:
 - event_name: nullable string if the user clearly refers to a
   specific event name.
 - period_text: nullable string describing any time period mentioned
-  (e.g. "Jan 2026", "between March and May 2026").
+  (e.g. "Jan 2026", "between March and May 2026", "next 5 months", "this year").
+  Include ANY time reference the user mentions, whether absolute or relative.
 
 Examples:
 - "logistics events in Jan 2026" → intent="events_near_me", sector="logistics", period_text="Jan 2026"
@@ -265,7 +266,8 @@ Note: If the user's query is a simple affirmative ("yes", "sure", "tell me more"
         # If period_text is provided, try to parse it into start_date/end_date
         period_text = metadata.get("period_text")
         if period_text and "start_date" not in metadata:
-            start_date, end_date = extract_month_year_range(period_text)
+            # Use LLM to convert any time period (absolute or relative) to actual dates
+            start_date, end_date = convert_period_to_dates(period_text)
             if start_date and end_date:
                 metadata["start_date"] = start_date
                 metadata["end_date"] = end_date
@@ -374,8 +376,79 @@ def detect_intent(user_query: str, conversation_manager=None) -> Tuple[Intent, D
     return detect_intent_llm(user_query, conv_context)
 
 
+def convert_period_to_dates(period_text: str) -> Tuple[Optional[str], Optional[str]]:
+    """Convert any time period (absolute or relative) to actual ISO date strings using LLM.
+    
+    Args:
+        period_text: Time period description (e.g., "Jan 2026", "next 5 months", "this year")
+        
+    Returns:
+        Tuple of (start_date, end_date) as ISO date strings (YYYY-MM-DD)
+    """
+    from datetime import datetime
+    
+    today = datetime.utcnow().date()
+    current_date_str = today.isoformat()
+    
+    conversion_prompt = f"""
+Today's date is: {current_date_str}
+
+Convert this time period to specific start and end dates: "{period_text}"
+
+Rules:
+- For "Jan 2026" or "January 2026" -> start: 2026-01-01, end: 2026-01-31
+- For "next X months" -> start: today, end: today + X months
+- For "next year" -> start: today, end: one year from today
+- For "this year" -> start: today, end: end of current year
+- For "Q1 2026" -> start: 2026-01-01, end: 2026-03-31
+- For ranges like "March to May 2026" -> start: 2026-03-01, end: 2026-05-31
+
+Return ONLY a JSON object with:
+{{
+  "start_date": "YYYY-MM-DD",
+  "end_date": "YYYY-MM-DD"
+}}
+
+Do not include explanations.
+"""
+    
+    try:
+        response = call_llm("You are a date conversion assistant. Convert time periods to ISO dates.", conversion_prompt)
+        
+        # Extract JSON
+        response = response.strip()
+        if "```json" in response:
+            start = response.find("```json") + 7
+            end = response.find("```", start)
+            response = response[start:end].strip()
+        elif "```" in response:
+            start = response.find("```") + 3
+            end = response.find("```", start)
+            response = response[start:end].strip()
+        
+        if not response.startswith("{"):
+            json_start = response.find("{")
+            if json_start != -1:
+                response = response[json_start:]
+        
+        data = json.loads(response)
+        start_date = data.get("start_date")
+        end_date = data.get("end_date")
+        
+        if start_date and end_date:
+            print(f"📅 LLM converted '{period_text}' -> {start_date} to {end_date}")
+            return start_date, end_date
+        
+    except Exception as e:
+        print(f"⚠️ LLM date conversion failed for '{period_text}': {e}")
+        # Fall back to regex-based extraction
+        return extract_month_year_range(period_text)
+    
+    return None, None
+
+
 def extract_month_year_range(query: str) -> Tuple[Optional[str], Optional[str]]:
-    """Extract a month/year range from the query.
+    """Extract a month/year range from the query using regex (fallback method).
 
     Supports:
     - Single month/year: "Jan 2026", "January 2026"

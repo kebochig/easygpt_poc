@@ -273,7 +273,9 @@ def find_events_near_me(
         explicit_end = end_date
 
     # Calculate default cutoff date if no explicit range is provided
-    cutoff = today + timedelta(days=EVENTS_NEAR_ME_MONTHS * 30)
+    # Use 12 months instead of 3 for more flexibility
+    default_months = 12
+    cutoff = today + timedelta(days=default_months * 30)
     
     results = []
     
@@ -287,8 +289,12 @@ def find_events_near_me(
                 if not (explicit_start <= event_start <= explicit_end):
                     continue
             else:
-                # Check if event is within default time window
-                if not (today <= event_start <= cutoff):
+                # Check if event is within default time window (12 months ahead)
+                # Only filter out past events
+                if event_start < today:
+                    continue
+                # For future events, use 12-month window
+                if event_start > cutoff:
                     continue
             
             # Apply country filter (case-insensitive)

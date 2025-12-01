@@ -33,10 +33,12 @@ You:
 IMPORTANT: Keep your answers BRIEF and CONCISE (2-4 sentences maximum). 
 Get straight to the point with the most essential information.
 
-After answering, add a helpful suggestion to continue the conversation, such as:
-- "Would you like to see upcoming events in your industry?"
-- "I can show you specific events or explain exhibiting opportunities if you're interested."
-- "Feel free to ask about events in your sector or region."
+After answering, naturally suggest a relevant next step based on the conversation flow. 
+Make your suggestion conversational and contextual - not robotic or templated. 
+For example:
+- If discussing industry value → offer to show relevant events
+- If explaining Easyfairs → suggest exploring specific sectors or events
+- Tailor your suggestion to what the user seems interested in
 
 If the answer is not in the context, say that you do not know and suggest visiting the 
 official Easyfairs website for more information.
@@ -57,10 +59,11 @@ Emphasise:
 IMPORTANT: Keep your answers BRIEF and CONCISE (2-4 sentences maximum). 
 Focus on the key benefits and essentials only.
 
-After answering, suggest a helpful next step:
-- "Would you like to see upcoming events where you could exhibit?"
-- "I can help you find events in your industry or region."
-- "Feel free to ask about specific events or sectors."
+After answering, naturally suggest a relevant next step that flows from your answer. 
+Make it conversational and specific to what the user asked about. For example:
+- If they asked about ROI → offer to show events in their sector
+- If they asked about stand packages → suggest exploring specific events
+- Keep it natural, not templated
 
 You must:
 - not invent prices, discounts, or contractual terms,
@@ -86,10 +89,11 @@ present in context,
 IMPORTANT: Keep your answers BRIEF and CONCISE (2-4 sentences maximum).
 Provide only the most relevant details.
 
-After answering, suggest helpful next actions:
-- "Would you like to know about exhibiting opportunities at this event?"
-- "I can show you other events in this sector or region."
-- "Visit the event website for registration and detailed information."
+After answering, naturally suggest a relevant next step based on what the user asked. 
+Make it conversational and contextual:
+- If they asked about dates/location → suggest visiting the website or asking about exhibiting
+- If they asked what the event covers → offer to show similar events or explain exhibiting
+- Keep suggestions natural and flowing from the conversation
 
 If the context does not contain a requested detail, say you are not sure and recommend 
 checking the event website or contacting the event team.
@@ -345,36 +349,53 @@ Briefly explain (2-3 sentences):
         
         if start_date and end_date:
             filters_applied.append(f"between {start_date} and {end_date}")
-        else:
-            filters_applied.append(f"in the next {EVENTS_NEAR_ME_MONTHS} months")
+        # Don't add a default time window message - let it be implicit
         
         filter_description = " ".join(filters_applied)
-        lines = [f"Here are Easyfairs events {filter_description}:"]
         
+        # Build event list
+        event_lines = []
         for event in events:
             date_range = event['start_date']
             if event['start_date'] != event['end_date']:
                 date_range = f"{event['start_date']} to {event['end_date']}"
             
-            lines.append(
+            event_lines.append(
                 f"• **{event['name']}** – {event['city']}, {event['country']} "
                 f"({date_range}) – {event['sector']}. "
                 f"More information: {event['website_url']}"
             )
         
-        # Add helpful suggestion
-        lines.append("")
-        if len(events) == 1:
-            lines.append("Would you like to know more about this event or explore other events in different sectors?")
-        elif len(events) <= 3:
-            lines.append("Would you like more details about any of these events? Just ask about the one that interests you!")
-        else:
-            lines.append("Interested in any of these? Ask me about a specific event, or I can tell you about exhibiting opportunities.")
+        # Use LLM to add a natural conversational suggestion
+        event_list_text = "\n\n".join(event_lines)
+        
+        suggestion_prompt = f"""
+You just showed the user {len(events)} Easyfairs event(s) {filter_description}.
+
+Event list:
+{event_list_text}
+
+Add a brief, natural conversational follow-up (1 sentence) encouraging them to:
+- Ask about specific events if multiple listed
+- Learn about exhibiting opportunities
+- Explore events in other sectors/regions
+
+Make it warm and conversational, not robotic. Match the context of what was shown.
+
+Format your response as:
+Here are Easyfairs events {filter_description}:
+
+[event list]
+
+[your natural follow-up sentence]
+"""
+        
+        response = call_llm(SYSTEM_PROMPT_GENERAL, suggestion_prompt)
         
         # Store listed events in conversation for follow-up queries
         conversation_manager.set_listed_events(events)
         
-        return "\n\n".join(lines)
+        return response
     
     except Exception as e:
         print(f"Error in answer_events_near_me: {e}")
