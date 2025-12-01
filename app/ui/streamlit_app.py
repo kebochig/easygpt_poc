@@ -490,6 +490,19 @@ def create_sidebar():
         # Navigation sections
         st.markdown("""
         <div class='sidebar-section'>
+            <div class='sidebar-title'>Sample Questions</div>
+            <ul class='sidebar-list'>
+                <li>How can you help my Healthcare org</li>
+                <li>Events coming up in France</li>
+                <li>Healthcare events next quarter</li>
+                <li>How can I be an exhibitor</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+
+
+        st.markdown("""
+        <div class='sidebar-section'>
             <div class='sidebar-title'>About Us</div>
             <ul class='sidebar-list'>
                 <li>Who we are</li>
