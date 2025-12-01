@@ -1,0 +1,112 @@
+[
+  {
+    "id": "general_001",
+    "title": "What is Easyfairs",
+    "category": "company_overview",
+    "topic": "general_easyfairs",
+    "tags": ["company", "overview", "events", "venues"],
+    "source_url": "https://www.easyfairs.com/",
+    "source_type": "curated",
+    "language": "en",
+    "content": "Easyfairs is a leading organizer of trade shows for professional communities. The company operates across multiple sectors and geographies, bringing together professionals, suppliers, and buyers in dynamic exhibition and conference environments. Easyfairs focuses on creating valuable business connections and facilitating knowledge sharing within industries."
+  },
+  {
+    "id": "general_002",
+    "title": "Easyfairs Business Model",
+    "category": "business_model",
+    "topic": "general_easyfairs",
+    "tags": ["business", "events", "venues", "services"],
+    "source_url": "https://www.easyfairs.com/who-we-are/",
+    "source_type": "curated",
+    "language": "en",
+    "content": "Easyfairs operates a dual business model combining event organization with venue management. The company organizes trade shows, exhibitions, and conferences while also managing event venues across Europe. This integrated approach allows Easyfairs to provide end-to-end event solutions, from concept development to venue provision, ensuring high-quality experiences for both exhibitors and visitors."
+  },
+  {
+    "id": "general_003",
+    "title": "Geographic Presence and Markets",
+    "category": "business_model",
+    "topic": "general_easyfairs",
+    "tags": ["geography", "markets", "europe", "international"],
+    "source_url": "https://www.easyfairs.com/our-markets/",
+    "source_type": "curated",
+    "language": "en",
+    "content": "Easyfairs operates primarily across Europe, with a strong presence in Belgium, Netherlands, Germany, France, United Kingdom, and other European markets. The company serves various industry sectors including packaging, logistics, security, healthcare, food technology, and industrial automation. Easyfairs adapts its approach to local market needs while maintaining consistent quality standards across all operations."
+  },
+  {
+    "id": "general_004",
+    "title": "Sustainability at Easyfairs",
+    "category": "sustainability",
+    "topic": "general_easyfairs",
+    "tags": ["sustainability", "environment", "responsibility", "green"],
+    "source_url": "https://www.easyfairs.com/sustainability/",
+    "source_type": "curated",
+    "language": "en",
+    "content": "Easyfairs is committed to sustainable event management practices. The company implements environmental initiatives including waste reduction, energy-efficient venues, digital communication to reduce paper usage, and encouraging sustainable transportation options. Easyfairs works with suppliers and partners who share their commitment to environmental responsibility and continuously seeks ways to minimize the environmental impact of events while maintaining high-quality experiences."
+  },
+  {
+    "id": "general_005",
+    "title": "Digital Innovation and Technology",
+    "category": "company_overview",
+    "topic": "general_easyfairs",
+    "tags": ["technology", "digital", "innovation", "platform"],
+    "source_url": "https://www.easyfairs.com/",
+    "source_type": "curated",
+    "language": "en",
+    "content": "Easyfairs embraces digital innovation to enhance event experiences. The company provides digital platforms for event registration, visitor engagement, and exhibitor services. Technology solutions include mobile apps for events, digital lead capture systems, virtual meeting capabilities, and comprehensive event management platforms. These digital tools complement physical events and provide value before, during, and after events."
+  },
+  {
+    "id": "general_006",
+    "title": "Easyfairs Career Opportunities",
+    "category": "careers_and_culture",
+    "topic": "general_easyfairs",
+    "tags": ["careers", "jobs", "culture", "opportunities"],
+    "source_url": "https://www.easyfairs.com/careers/",
+    "source_type": "curated",
+    "language": "en",
+    "content": "Easyfairs offers diverse career opportunities in event management, sales, marketing, operations, and venue management. The company values professional development, creativity, and collaboration. Career opportunities span various locations across Europe, offering both local market expertise and international experience. Easyfairs supports employee growth through training programs, mentorship, and cross-functional project involvement."
+  },
+  {
+    "id": "general_007",
+    "title": "Event Portfolio and Sectors",
+    "category": "business_model",
+    "topic": "general_easyfairs",
+    "tags": ["events", "sectors", "portfolio", "industries"],
+    "source_url": "https://www.easyfairs.com/",
+    "source_type": "curated",
+    "language": "en",
+    "content": "Easyfairs organizes events across diverse industry sectors including packaging technology, logistics and supply chain, security and safety, cleaning and hygiene, healthcare technology, food and beverage, industrial automation, energy and environment, construction and building, and maritime technology. Each event is tailored to specific industry needs, featuring relevant exhibitors, expert speakers, and targeted networking opportunities that address sector-specific challenges and trends."
+  },
+  {
+    "id": "general_008",
+    "title": "Visitor Experience and Services",
+    "category": "business_model",
+    "topic": "general_easyfairs",
+    "tags": ["visitors", "experience", "services", "networking"],
+    "source_url": "https://www.easyfairs.com/",
+    "source_type": "curated",
+    "language": "en",
+    "content": "Easyfairs focuses on creating valuable experiences for event visitors through carefully curated exhibitor selections, expert-led conferences, and networking opportunities. Visitors benefit from free admission to most events, access to industry innovations, educational content, and direct connection with suppliers and service providers. The company provides comprehensive visitor services including event apps, meeting scheduling tools, and industry-specific content."
+  },
+  {
+    "id": "general_009",
+    "title": "Quality Standards and Certifications",
+    "category": "company_overview",
+    "topic": "general_easyfairs",
+    "tags": ["quality", "standards", "certification", "excellence"],
+    "source_url": "https://www.easyfairs.com/",
+    "source_type": "curated",
+    "language": "en",
+    "content": "Easyfairs maintains high quality standards across all events and venues through systematic quality management processes. The company adheres to industry best practices for event safety, accessibility, and professional standards. Quality measures include venue safety certifications, professional staff training, standardized event processes, and continuous feedback collection from exhibitors and visitors to ensure excellent service delivery."
+  },
+  {
+    "id": "general_010",
+    "title": "Partnership and Collaboration Approach",
+    "category": "business_model",
+    "topic": "general_easyfairs",
+    "tags": ["partnerships", "collaboration", "stakeholders", "community"],
+    "source_url": "https://www.easyfairs.com/",
+    "source_type": "curated",
+    "language": "en",
+    "content": "Easyfairs builds strong partnerships with industry associations, trade organizations, media partners, and technology providers to enhance event value. The company collaborates with industry experts to develop relevant content, works with local partners to understand market needs, and maintains relationships with key stakeholders in each sector. This collaborative approach ensures events remain relevant and valuable to professional communities."
+  }
+]
