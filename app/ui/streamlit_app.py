@@ -709,7 +709,7 @@ def create_sample_queries():
         "What does Easyfairs do?",
         "Benefits of exhibiting at trade shows",
         "Events near me in Belgium", 
-        "Tell me about Empack Brussels 2025"
+        "Healthcare events next quarter"
     ]
     
     cols = st.columns(2)

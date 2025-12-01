@@ -193,6 +193,7 @@ Examples:
 - "how can easyfairs help my packaging company" → intent="general_easyfairs", sector="packaging"
 - "what value does easyfairs provide to logistics companies" → intent="general_easyfairs", sector="logistics"
 - "why should a tech company work with easyfairs" → intent="general_easyfairs", sector="tech"
+- "tell me about MedDevice London 2025" → intent="event_specific", event_name="MedDevice London 2025"
 - "what does easyfairs do" → intent="general_easyfairs"
 - "benefits of exhibiting" → intent="exhibitor_general"
 
