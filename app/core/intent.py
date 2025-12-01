@@ -199,15 +199,29 @@ Do NOT include explanations, only valid JSON.
 """
 
 
-def detect_intent_llm(user_query: str) -> Tuple[Intent, Dict[str, Any]]:
+def detect_intent_llm(user_query: str, conversation_context: str = None) -> Tuple[Intent, Dict[str, Any]]:
     """LLM-based intent detector with rule-based fallback.
 
     Uses the multi-provider LLM to classify the intent and extract
     lightweight metadata. If the LLM call fails or returns
     unexpected output, falls back to the rule-based detector.
+    
+    Args:
+        user_query: Current user query
+        conversation_context: Optional recent conversation history for context-aware detection
     """
     try:
-        response = call_llm(LLM_INTENT_SYSTEM_PROMPT, user_query)
+        # If conversation context provided, include it in the prompt
+        if conversation_context:
+            enhanced_query = f"""Recent conversation:
+{conversation_context}
+
+Current user query: {user_query}
+
+Note: If the user's query is a simple affirmative ("yes", "sure", "tell me more") or vague follow-up, use the conversation context to infer their intent. For example, if the assistant just suggested showing events, and the user says "yes", classify as events_near_me."""
+            response = call_llm(LLM_INTENT_SYSTEM_PROMPT, enhanced_query)
+        else:
+            response = call_llm(LLM_INTENT_SYSTEM_PROMPT, user_query)
         print(f"🤖 LLM INTENT RAW RESPONSE: {response[:200]}..." if len(response) > 200 else f"🤖 LLM INTENT RAW RESPONSE: {response}")
         
         # Try to extract JSON from response (handles cases where LLM adds text around JSON)
@@ -343,7 +357,21 @@ def detect_intent(user_query: str, conversation_manager=None) -> Tuple[Intent, D
             print(f"🔍 FOLLOW-UP DETECTED: Generic follow-up about listed events")
             return "events_follow_up_all", {"events": listed_events}
     
-    return detect_intent_llm(user_query)
+    # Get conversation context for better intent detection
+    conv_context = None
+    if conversation_manager and len(conversation_manager.messages) >= 2:
+        # Build context from last 3 exchanges (6 messages)
+        recent_msgs = conversation_manager.messages[-6:]
+        context_lines = []
+        for msg in recent_msgs:
+            role = "User" if msg.role == "user" else "Assistant"
+            context_lines.append(f"{role}: {msg.content}")
+        
+        if context_lines:
+            conv_context = "\n".join(context_lines)
+            print(f"💬 CONVERSATION CONTEXT for intent detection ({len(conv_context)} chars)")
+    
+    return detect_intent_llm(user_query, conv_context)
 
 
 def extract_month_year_range(query: str) -> Tuple[Optional[str], Optional[str]]:

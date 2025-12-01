@@ -77,7 +77,18 @@ class ConversationManager:
                 break
                 
             role_prefix = "User" if msg.role == "user" else "Assistant"
-            line = f"- {role_prefix}: {msg.content[:200]}{'...' if len(msg.content) > 200 else ''}"
+            line = f"- {role_prefix}: {msg.content}"
+            
+            # Add relevant metadata context (e.g., sector discussed)
+            if msg.metadata and msg.role == "user":
+                metadata_notes = []
+                if msg.metadata.get("sector"):
+                    metadata_notes.append(f"sector: {msg.metadata['sector']}")
+                if msg.metadata.get("country"):
+                    metadata_notes.append(f"location: {msg.metadata['country']}")
+                if metadata_notes:
+                    line += f" [{', '.join(metadata_notes)}]"
+            
             context_lines.append(line)
             total_chars += len(line)
         
@@ -173,6 +184,23 @@ class ConversationManager:
     def has_listed_events(self) -> bool:
         """Check if there are any recently listed events."""
         return len(self.last_listed_events) > 0
+    
+    def get_last_mentioned_sector(self) -> Optional[str]:
+        """Get the most recently mentioned sector from conversation."""
+        # Look through recent messages for sector metadata
+        for msg in reversed(self.messages[-6:]):
+            if msg.metadata and msg.metadata.get("sector"):
+                sector = msg.metadata.get("sector")
+                print(f"🔍 CONVERSATION: Found recent sector mention: {sector}")
+                return sector
+        return None
+    
+    def get_last_assistant_message(self) -> Optional[ChatMessage]:
+        """Get the most recent assistant message."""
+        for msg in reversed(self.messages):
+            if msg.role == "assistant":
+                return msg
+        return None
 
 
 def create_conversation_aware_prompt(
